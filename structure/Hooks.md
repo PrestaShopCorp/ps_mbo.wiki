@@ -1,17 +1,15 @@
-# Hooks
-
 In order to do several actions in PrestaShop, the``ps_mbo`` module is using hooks ([Developer doc for hooks](https://devdocs.prestashop-project.org/8/modules/concepts/hooks/)).
 
-## Hooks implementation
+# Hooks implementation
 
 The module use a lot of hooks, so to have a clean code structure, and to avoid making the root ``ps_mbo.php`` file
 bigger and bigger we choose to separate hooks in [PHP Traits](https://www.php.net/manual/en/language.oop5.traits.php).
 
-### The UseHooks trait
+## The UseHooks trait
 
 [PrestaShop\Module\Mbo\Traits\UseHooks](https://github.com/PrestaShopCorp/ps_mbo/blob/master/src/Traits/UseHooks.php) is the base to register new hooks.
 
-### The Traits/Hooks folder
+## The Traits/Hooks folder
 
 Every registered hook is a separate trait, and is stored in this folder.
 
@@ -27,7 +25,7 @@ Then, the minimum is to have the hook function in it :
  - ``hookDashboardZoneOne`` for ``UseDashboardZoneOne``
  - ...
 
-### The actionAdminControllerSetMedia special case
+## The actionAdminControllerSetMedia special case
 
 This hook allows us to register JS & CSS file in the current page.
 
@@ -70,7 +68,7 @@ protected function loadMediaDashboardZoneOne(): void
 **If you want to register assets globally, you can add them directly to the `loadMediaForAdminControllerSetMedia` function in the ``UseActionAdminControllerSetMedia`` trait.**
 
 
-### The boot{HookClassName} function
+## The boot{HookClassName} function
 
 In some cases, we want to make some operation before calling the hook.
 
@@ -79,15 +77,15 @@ The standard case here is to register assets, as seen just above.
 The boots functions are executed on each module load, in the ``__construct`` method, when the module is active.
 
 
-### The {hookClassName}ExtraOperations function
+## The {hookClassName}ExtraOperations function
 
 *TO DO*
 
 
-## Registered hooks
+# Registered hooks
 
 They are listed in the [``ps_mbo/Traits/Hooks``](https://github.com/PrestaShopCorp/ps_mbo/tree/master/src/Traits/Hooks) folder.
 
-## Triggered hooks
+# Triggered hooks
 
 *Tobe listed here*
