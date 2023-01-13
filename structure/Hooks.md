@@ -5,17 +5,16 @@ In order to do several actions in PrestaShop, the``ps_mbo`` module is using hook
 The module use a lot of hooks, so to have a clean code structure, and to avoid making the root ``ps_mbo.php`` file
 bigger and bigger we choose to separate hooks in [PHP Traits](https://www.php.net/manual/en/language.oop5.traits.php).
 
-## The UseHooks trait
+## The ``UseHooks`` trait
 
 [PrestaShop\Module\Mbo\Traits\UseHooks](https://github.com/PrestaShopCorp/ps_mbo/blob/master/src/Traits/UseHooks.php) is the base to register new hooks.
 
-## The Traits/Hooks folder
+## The ``Traits/Hooks`` folder
 
 Every registered hook is a separate trait, and is stored in this folder.
 
-The name of the file and of the trait must be ``Use{PascalCaseHookName}`` in order to be loaded correctly.
+Both, file and trait names, must be ``Use{PascalCaseHookName}`` in order to be loaded correctly :
 
-E.G : 
  - ``UseDisplayBackOfficeEmployeeMenu`` for `displayBackOfficeEmployeeMenu`
  - ``UseDashboardZoneOne`` for `dashboardZoneOne`
  - ...
@@ -25,21 +24,23 @@ Then, the minimum is to have the hook function in it :
  - ``hookDashboardZoneOne`` for ``UseDashboardZoneOne``
  - ...
 
-## The actionAdminControllerSetMedia special case
+## The ``actionAdminControllerSetMedia`` special case
 
 This hook allows us to register JS & CSS file in the current page.
 
-As we may want to separate files for each usage, we don't want to register all assets files in this trait.
+As we may want to separate files for each usage, we don't want to register all assets in this trait.
 
 For instance, if we have a specific CSS file to be loaded only on the dashboard for something displayed by another hook, 
-we want to have the logic which register this file in the dashboard hook.
+we want to have the logic which register this file in the dashboard hook trait.
 
-So, this trait is designed to be called by other traits to register their assets.
-Other hooks can call this method with the ``boot{HookClassName}`` function, documented just below.
+So, the ``UseActionAdminControllerSetMedia`` trait is designed to be called by other traits to register their assets.
+Other hooks can call ``boot{HookClassName}`` function, [documented just below](#the-boothookclassname-function) to register a callback which will be executed
+on the ``actionAdminControllerSetMedia`` hook runtime.
 
-Let's look at an example : 
+Let's look at an example :
 
 ```php
+// In ps_mbo/Traits/Hooks/UseDashboardZoneOne.php
 // Declaring the boot{HookClassName} function
 public function bootUseDashboardZoneOne(): void
 {
@@ -51,9 +52,10 @@ public function bootUseDashboardZoneOne(): void
 }
 ```
 
-And then, when the hook ``actionAdminControllerSetMedia`` it calls each callback to register assets.
+And then, on ``actionAdminControllerSetMedia`` runtime each callback will be called to register assets.
 
 ```php
+// Still in ps_mbo/Traits/Hooks/UseDashboardZoneOne.php
 protected function loadMediaDashboardZoneOne(): void
 {
     // Assets need to be displayed only when on dashboard
@@ -70,17 +72,17 @@ protected function loadMediaDashboardZoneOne(): void
 
 ## The boot{HookClassName} function
 
-In some cases, we want to make some operation before calling the hook.
+In some cases, we want to make some operations linked to the hook, but external of the actual hook runtime.
 
-The standard case here is to register assets, as seen just above.
+The classic case is to register assets, [as seen just above](#the-actionadmincontrollersetmedia-special-case).
 
-The boots functions are executed on each module load, in the ``__construct`` method, when the module is active.
+The boot functions are executed on each module load, in the ``__construct`` method, when the module is active.
 
 
 ## The {hookClassName}ExtraOperations function
 
-*TO DO*
-
+This method is called only once, when the hook is registered.
+It can allow you to make some special configurations, in DB for instance.
 
 # Registered hooks
 
@@ -88,4 +90,19 @@ They are listed in the [``ps_mbo/Traits/Hooks``](https://github.com/PrestaShopCo
 
 # Triggered hooks
 
-*Tobe listed here*
+## `actionMboRecommendedModules`
+This hook sends to you some data :
+   ```php
+    Hook::exec('actionMboRecommendedModules', [
+       'recommendedModulesDisplayed' => &$recommendedModulesDisplayed,
+       'controller' => $controller,
+    ]);
+  ```
+- ``recommendedModulesDisplayed`` => Boolean, always true
+- ``controler`` => String, the current controller name
+  
+So you can choose, for a given controller, to hide the recommended modules section.
+
+If your set the ``$recommendedModulesDisplayed``  to ``false`` it will :
+- Recommended modules are displayed as button in the navbar : completely hide the button
+- Displayed in page, under content : it will move them in a modal, and add the button "Recommended modules & Services" in the navbar instead.
