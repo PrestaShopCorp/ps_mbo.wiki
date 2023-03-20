@@ -24,6 +24,58 @@ Then, the minimum is to have the hook function in it :
  - ``hookDashboardZoneOne`` for ``UseDashboardZoneOne``
  - ...
 
+Here an example of a valid hook : 
+
+```php
+<?php
+declare(strict_types=1);
+
+namespace PrestaShop\Module\Mbo\Traits\Hooks;
+
+trait UseDashboardZoneTwo
+{
+    /**
+     * Display addons link on the middle column of the dashboard
+     *
+     * @param array $params
+     *
+     * @return false|string
+     */
+    public function hookDashboardZoneTwo(array $params)
+    {
+        $this->context->smarty->assign(
+            [
+                'shop_context' => json_encode($this->get('mbo.cdc.context_builder')->getViewContext()),
+                'cdcErrorUrl' => $this->get('router')->generate('admin_mbo_module_cdc_error'),
+            ]
+        );
+
+        return $this->display($this->name, 'dashboard-zone-two.tpl');
+    }
+}
+```
+
+## How can I install my hooks ?
+
+This is done through the method ``registerHook`` by the Module Core.
+But, no need to list all hooks there is an helper [UseHooks::getHooksNames](https://github.com/PrestaShopCorp/ps_mbo/blob/9c44db18924f2af2cb1fbf323f92bcb054216340/src/Traits/UseHooks.php#L98)
+
+## How can I add or remove hooks ?
+
+If you add new hooks, or remove some between module versions, you can just call [UseHooks::updateHooks](https://github.com/PrestaShopCorp/ps_mbo/blob/9c44db18924f2af2cb1fbf323f92bcb054216340/src/Traits/UseHooks.php#L129) in your upgrade file.
+
+```php
+
+<?php 
+
+function upgrade_module_x_x_x(Module $module): bool
+{
+    $module->updateHooks();
+}
+
+```
+
+
 ## The ``actionAdminControllerSetMedia`` special case
 
 This hook allows us to register JS & CSS file in the current page.
