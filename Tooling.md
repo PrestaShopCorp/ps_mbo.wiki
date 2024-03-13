@@ -1,4 +1,4 @@
-# Pre commit git hook
+## Pre commit git hook
 
 To be sure to pass the github actions of CS Fixer & PHPStan, we encourage you to use the pre commit hook.
 

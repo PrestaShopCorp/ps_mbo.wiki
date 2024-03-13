@@ -4,9 +4,7 @@
 *This documentation is about ps_mbo version 4 and above*
 
 
-## Tooling
-
-### [Pre commit git hook](https://github.com/PrestaShopCorp/ps_mbo/wiki/Precommit)
+## [Tooling](https://github.com/PrestaShopCorp/ps_mbo/wiki/Tooling)
 
 ## Project structure
 
