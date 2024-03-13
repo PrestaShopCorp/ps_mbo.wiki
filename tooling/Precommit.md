@@ -9,7 +9,8 @@ It will :
  - Be sure header headers are correctly set with the correct license
 
 
-> ℹ️ You can add this snippet in your project structure `ps_mbo/.git/hoos/pre-commit`
+
+> ℹ️ You can add this snippet in your project structure `ps_mbo/.git/hooks/pre-commit`
 
 
 ```shell
